@@ -137,7 +137,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             ),
                             const SizedBox(height: 12),
                             Text(
-                              'Halo, $firstName! 👋',
+                              'Halo, $firstName! ',
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 20,

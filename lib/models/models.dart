@@ -5,14 +5,12 @@ class Profile {
   final String fullName;
   final String email;
   final String role;
-  final String? nim;
 
   Profile({
     required this.id,
     required this.fullName,
     required this.email,
     required this.role,
-    this.nim,
   });
 
   factory Profile.fromJson(Map<String, dynamic> json) => Profile(
@@ -20,8 +18,10 @@ class Profile {
         fullName: json['full_name'] ?? '',
         email: json['email'] ?? '',
         role: json['role'] ?? 'mahasiswa',
-        nim: json['nim'],
       );
+
+  // Cek apakah user ini admin
+  bool get isAdmin => role == 'admin';
 }
 
 class Category {
@@ -65,6 +65,7 @@ class Report {
   final DateTime createdAt;
   final Category? category;
   final List<ReportPhoto> photos;
+  final String? reporterName; // Nama pelapor (khusus tampilan admin)
 
   Report({
     required this.id,
@@ -79,6 +80,7 @@ class Report {
     required this.createdAt,
     this.category,
     this.photos = const [],
+    this.reporterName,
   });
 
   factory Report.fromJson(Map<String, dynamic> json) => Report(
@@ -100,5 +102,9 @@ class Report {
                 .map((p) => ReportPhoto.fromJson(p))
                 .toList()
             : [],
+        // Nama pelapor dari join tabel profiles
+        reporterName: json['profiles'] != null
+            ? json['profiles']['full_name']
+            : null,
       );
 }

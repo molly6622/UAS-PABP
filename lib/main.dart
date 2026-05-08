@@ -3,21 +3,18 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'utils/constants.dart';
+import 'services/supabase_service.dart';
 import 'screens/login_screen.dart';
 import 'screens/dashboard_screen.dart';
+import 'screens/admin/admin_dashboard_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  // Inisialisasi locale Bahasa Indonesia untuk format tanggal
   await initializeDateFormatting('id_ID', null);
-
-  // Inisialisasi Supabase — pakai credentials yang sama dengan web
   await Supabase.initialize(
     url: supabaseUrl,
     anonKey: supabaseAnonKey,
   );
-
   runApp(const KampusLaporApp());
 }
 
@@ -35,7 +32,6 @@ class KampusLaporApp extends StatelessWidget {
           seedColor: const Color(primaryColor),
           brightness: Brightness.light,
         ),
-        fontFamily: 'Roboto',
         scaffoldBackgroundColor: const Color(0xFFF9FAFB),
         appBarTheme: const AppBarTheme(
           backgroundColor: Colors.white,
@@ -48,14 +44,37 @@ class KampusLaporApp extends StatelessWidget {
   }
 }
 
-/// Cek session: kalau sudah login langsung ke Dashboard,
-/// kalau belum ke Login.
-class _AuthGate extends StatelessWidget {
+class _AuthGate extends StatefulWidget {
   const _AuthGate();
 
   @override
+  State<_AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends State<_AuthGate> {
+  @override
   Widget build(BuildContext context) {
     final session = Supabase.instance.client.auth.currentSession;
-    return session != null ? const DashboardScreen() : const LoginScreen();
+    if (session == null) return const LoginScreen();
+
+    return FutureBuilder(
+      future: SupabaseService.getProfile(session.user.id),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            body: Center(
+              child: CircularProgressIndicator(color: Color(primaryColor)),
+            ),
+          );
+        }
+        final profile = snapshot.data;
+        if (profile == null) return const LoginScreen();
+
+        if (profile.isAdmin) {
+          return AdminDashboardScreen();
+        }
+        return const DashboardScreen();
+      },
+    );
   }
 }

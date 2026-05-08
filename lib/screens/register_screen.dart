@@ -15,7 +15,6 @@ class RegisterScreen extends StatefulWidget {
 
 class _RegisterScreenState extends State<RegisterScreen> {
   final _nameCtrl = TextEditingController();
-  final _nimCtrl = TextEditingController();
   final _emailCtrl = TextEditingController();
   final _passCtrl = TextEditingController();
   bool _loading = false;
@@ -24,7 +23,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   Future<void> _register() async {
     final name = _nameCtrl.text.trim();
-    final nim = _nimCtrl.text.trim();
     final email = _emailCtrl.text.trim();
     final pass = _passCtrl.text;
 
@@ -42,7 +40,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
         email: email,
         password: pass,
         fullName: name,
-        nim: nim.isNotEmpty ? nim : null,
       );
       if (res.user != null && mounted) {
         Navigator.pushAndRemoveUntil(
@@ -146,15 +143,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 controller: _nameCtrl,
                 hint: 'Ahmad Fauzi',
                 icon: Icons.person_outline),
-            const SizedBox(height: 16),
-
-            _buildLabel('NIM (opsional)'),
-            const SizedBox(height: 6),
-            _buildField(
-                controller: _nimCtrl,
-                hint: '2021001001',
-                icon: Icons.badge_outlined,
-                keyboardType: TextInputType.number),
             const SizedBox(height: 16),
 
             _buildLabel('Email *'),
@@ -263,7 +251,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   void dispose() {
     _nameCtrl.dispose();
-    _nimCtrl.dispose();
     _emailCtrl.dispose();
     _passCtrl.dispose();
     super.dispose();
